@@ -59,8 +59,11 @@ function scale_ruiz!(ws::COSMO.Workspace{T}) where {T <: AbstractFloat}
 		# Scale the problem data and update the
 		# equilibration matrices
 		scale_data!(P, A, q, b, Dwork, Ework , one(T))
-		LinearAlgebra.lmul!(Dwork, D)        #D[:,:] = Dtemp*D
-		LinearAlgebra.lmul!(Ework, E)        #D[:,:] = Dtemp*D
+		# D = Dwork * D and E = Ework * E. Update the diagonals directly:
+		# LinearAlgebra.lmul!(::Diagonal, ::Diagonal) falls back to the
+		# dense method and visits all n^2 entries.
+		D.diag .*= Dwork.diag
+		E.diag .*= Ework.diag
 
 		# now use the Dwork array to hold the
 		# column norms of the newly scaled P
@@ -93,7 +96,7 @@ function scale_ruiz!(ws::COSMO.Workspace{T}) where {T <: AbstractFloat}
 		#only rescale if the above returns true,
 		#i.e. some cone scalings were rectified
 		scale_data!(P, A, q, b, I, Ework, one(T))
-		LinearAlgebra.lmul!(Ework, E)
+		E.diag .*= Ework.diag
 	end
 
 	issymmetric(ws.p.P) || symmetrize_full!(ws.p.P)
