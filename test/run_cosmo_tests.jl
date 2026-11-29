@@ -33,6 +33,7 @@ UnitTestFloats = [Float32; Float64; BigFloat]
   include("./UnitTests/pow_cone.jl")
   include("./UnitTests/qp-box.jl")
   include("./UnitTests/algebra.jl")
+  include("./UnitTests/scaling.jl")
   include("./UnitTests/splitvector.jl")
   include("./UnitTests/interface.jl")
   include("./UnitTests/interface_python.jl")
