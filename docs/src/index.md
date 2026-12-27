@@ -32,7 +32,7 @@ with decision variables ``x \in \mathbb{R}^n``, ``s \in \mathbb{R}^m`` and data 
 
     
 ## Installation
-COSMO can be installed using the Julia package manager for Julia `v1.6` and higher. Inside the Julia REPL, type `]` to enter the Pkg REPL mode then run
+COSMO can be installed using the Julia package manager for Julia `v1.10` and higher. Inside the Julia REPL, type `]` to enter the Pkg REPL mode then run
 
 `pkg> add COSMO`
 
