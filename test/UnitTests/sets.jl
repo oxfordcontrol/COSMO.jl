@@ -24,6 +24,30 @@ tol = 1e-4
         @test COSMO.in_cone([2; 4; 0.1], COSMO.PowerCone(0.5), in_cone_tol)
     end
 
+    @testset "Box recession directions" begin
+        for T in (Float32, Float64, BigFloat)
+            direction_tol = T(1e-4)
+            for (l, u, positive, negative) in (
+                (0, 1, false, false),
+                (1, 1, false, false),
+                (0, Inf, false, true),
+                (-Inf, 1, true, false),
+                (-Inf, Inf, true, true),
+            )
+                box = COSMO.Box(T[l], T[u])
+                @test COSMO.in_pol_recc(T[1], box, direction_tol) == positive
+                @test COSMO.in_pol_recc(T[-1], box, direction_tol) == negative
+                @test COSMO.in_pol_recc(T[0], box, direction_tol)
+                @test COSMO.in_pol_recc(T[direction_tol], box, direction_tol)
+                @test COSMO.in_pol_recc(T[-direction_tol], box, direction_tol)
+            end
+            box = COSMO.Box(T[0, -Inf, -Inf, 1], T[Inf, 2, Inf, 3])
+            @test COSMO.in_pol_recc(T[-1, 1, -2, 0], box, direction_tol)
+            @test !COSMO.in_pol_recc(T[-1, 1, -2, 1], box, direction_tol)
+            @test !COSMO.in_pol_recc(T[1, 1, -2, 0], box, direction_tol)
+        end
+    end
+
     @testset "Create and project" begin
 
     # Zero Cone

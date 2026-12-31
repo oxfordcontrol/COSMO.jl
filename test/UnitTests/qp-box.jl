@@ -32,6 +32,20 @@ for T in UnitTestFloats
         end
         nothing
 
+        @testset "Bounded linear objective (issue #90)" begin
+            for scaling in (0, 10)
+                nn = COSMO.Constraint(Matrix{T}(I, 2, 2), zeros(T, 2), COSMO.Nonnegatives)
+                bounds = COSMO.Constraint(T[1 1], zeros(T, 1), COSMO.Box(T[2], T[12]))
+                model = COSMO.Model{T}()
+                settings = COSMO.Settings{T}(check_termination = 25, check_infeasibility = 5,
+                    scaling = scaling, accelerator = COSMO.EmptyAccelerator)
+                assemble!(model, spzeros(T, 2, 2), T[-1, -1], [nn, bounds], settings = settings)
+                res = COSMO.optimize!(model)
+                @test res.status == :Solved
+                @test isapprox(res.obj_val, T(-12), atol = T(1e-3))
+            end
+        end
+
         @testset "Box Problems - primal infeasible" begin
             A = SparseMatrixCSC{T, Int64}([1. 0; 1. 0.])
             b = T[2.;0.]

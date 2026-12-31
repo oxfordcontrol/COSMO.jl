@@ -857,7 +857,14 @@ end
 support_function!(x::AbstractVector{T}, B::Box{T}, tol::T) where{T} = support_function(x, B, tol)
 
 function in_pol_recc(x::AbstractVector{T}, B::Box{T}, tol::T) where{T}
-    !any(XU -> (XU[2] == Inf && XU[1] > tol), zip(x,B.u)) && !any(XL -> (XL[2] == -Inf && XL[1] < -tol), zip(x,B.l))
+	# A direction in the recession cone of -B can increase only when the
+	# lower bound of B is unbounded, and decrease only when its upper is.
+	for i in eachindex(x, B.l, B.u)
+		if (x[i] > tol && B.l[i] != -Inf) || (x[i] < -tol && B.u[i] != Inf)
+			return false
+		end
+	end
+	return true
 end
 
 function scale!(box::Box{T}, e::AbstractVector{T}) where{T}
